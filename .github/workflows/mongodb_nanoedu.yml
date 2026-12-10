@@ -1,0 +1,78 @@
+name: MongoDB — импорт nanoedu и города Центрального ФО
+
+on:
+  push:
+    paths:
+      - "MongoDB_Nanoedu/import_nanoedu.py"
+      - "MongoDB_Nanoedu/query_central.js"
+      - "MongoDB_Nanoedu/capture_terminal.sh"
+      - "MongoDB_Nanoedu/requirements.txt"
+      - ".github/workflows/mongodb_nanoedu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' | grep -q 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Установить зависимости
+        run: python -m pip install -r MongoDB_Nanoedu/requirements.txt
+      - name: Получить проверенную базу nanoedu.db
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 \
+            'https://raw.githubusercontent.com/junaart/ForStudents/a64a26b74b3028c3d60b66eb1f8bd980749faf8e/nanoedu.db' \
+            --output /tmp/nanoedu.db
+          echo '2a42ac2b11865d9f3ee55878383da7b6c0684a2f9e32822bf017f465acaf2ba4  /tmp/nanoedu.db' | sha256sum --check
+      - name: Импортировать и проверить связи
+        run: python MongoDB_Nanoedu/import_nanoedu.py /tmp/nanoedu.db
+      - name: Выполнить запрос mongosh ко всем городам Центрального ФО
+        shell: bash
+        env:
+          MONGO_CONTAINER: ${{ job.services.mongodb.id }}
+        run: |
+          docker cp MongoDB_Nanoedu/query_central.js "$MONGO_CONTAINER:/tmp/query_central.js"
+          docker exec "$MONGO_CONTAINER" mongosh --quiet --file /tmp/query_central.js \
+            | tee MongoDB_Nanoedu/central_cities.txt
+          grep -Fxq 'Найдено городов Центрального ФО: 312' MongoDB_Nanoedu/central_cities.txt
+          test "$(wc -l < MongoDB_Nanoedu/central_cities.txt)" -eq 313
+      - name: Сделать скриншот результата
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xterm scrot fonts-dejavu-core
+          bash MongoDB_Nanoedu/capture_terminal.sh \
+            MongoDB_Nanoedu/central_cities.txt \
+            MongoDB_Nanoedu/screenshot.png
+      - name: Сохранить результат запуска
+        uses: actions/upload-artifact@v4
+        with:
+          name: mongodb-nanoedu-result
+          path: |
+            MongoDB_Nanoedu/central_cities.txt
+            MongoDB_Nanoedu/screenshot.png
+      - name: Опубликовать результат в репозитории
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add MongoDB_Nanoedu/central_cities.txt MongoDB_Nanoedu/screenshot.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Add verified nanoedu MongoDB query result [skip ci]'
+          git push
