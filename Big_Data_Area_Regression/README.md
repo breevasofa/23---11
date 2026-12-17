@@ -47,6 +47,8 @@
 
 Все 80 сравнений сохранены в [`test_predictions.csv`](test_predictions.csv). График — [`actual_vs_predicted.svg`](actual_vs_predicted.svg).
 
+Для отправки преподавателю подготовлен [скрин результата прогноза](forecast_result.png) и его [HTML-версия](forecast_result.html) с первыми 10 сравнениями и метриками.
+
 ## Запуск
 
 Python 3.12:

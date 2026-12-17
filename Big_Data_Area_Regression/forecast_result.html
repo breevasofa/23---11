@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Результат прогноза площади дома</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eaf0f7; color: #17233b; font: 16px/1.45 Arial, sans-serif; }
+    main { width: 1130px; margin: 35px auto; padding: 38px 44px 28px; background: white; border-radius: 20px; box-shadow: 0 12px 35px #18284519; }
+    .eyebrow { color: #3564a6; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+    h1 { margin: 7px 0 12px; font-size: 31px; letter-spacing: -.03em; }
+    p { margin: 0 0 20px; }
+    .intro { color: #53627a; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 27px; }
+    .card { padding: 16px 18px; border: 1px solid #dce5f1; border-radius: 12px; background: #f7faff; }
+    .card strong { display: block; font-size: 23px; color: #163f78; }
+    .card span { font-size: 13px; color: #66748a; }
+    h2 { font-size: 20px; margin: 0 0 11px; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    th { text-align: right; background: #e9f1fb; color: #254c7e; }
+    th:first-child, td:first-child { text-align: left; }
+    td, th { padding: 10px 15px; border-bottom: 1px solid #e6ecf4; }
+    tbody tr:nth-child(even) { background: #f8fafd; }
+    .note { margin: 19px 0 10px; padding: 12px 15px; background: #fff7e6; border-left: 4px solid #e2a72d; border-radius: 4px; font-size: 14px; }
+    footer { border-top: 1px solid #e6ecf4; padding-top: 14px; margin-top: 15px; color: #66748a; font-size: 12px; }
+    a { color: #245caa; text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Вариант 2 · mkd_gkh.csv · 17.12.2026</div>
+  <h1>Прогноз площади дома (area)</h1>
+  <p class="intro">Сравнение фактических и прогнозных значений на отложенной тестовой выборке. Ни один из 13 факторов не прошёл проверку статистической значимости (p &lt; 0,05 с поправкой Холма).</p>
+  <div class="cards">
+    <div class="card"><strong>5219,1</strong><span>прогноз площади</span></div>
+    <div class="card"><strong>1985,8</strong><span>MAE на тесте</span></div>
+    <div class="card"><strong>−0,054</strong><span>R² на тесте</span></div>
+    <div class="card"><strong>80</strong><span>домов в тесте</span></div>
+  </div>
+  <h2>Первые 10 из 80 прогнозов</h2>
+  <table>
+    <thead><tr><th>ID дома</th><th>Фактическая площадь</th><th>Прогнозная площадь</th><th>Абсолютная ошибка</th></tr></thead>
+    <tbody>
+      <tr><td>2</td><td>3050,2</td><td>5219,1</td><td>2168,9</td></tr>
+      <tr><td>7</td><td>7124,0</td><td>5219,1</td><td>1904,9</td></tr>
+      <tr><td>11</td><td>7322,2</td><td>5219,1</td><td>2103,1</td></tr>
+      <tr><td>15</td><td>5197,0</td><td>5219,1</td><td>22,1</td></tr>
+      <tr><td>16</td><td>7481,5</td><td>5219,1</td><td>2262,4</td></tr>
+      <tr><td>17</td><td>2145,8</td><td>5219,1</td><td>3073,3</td></tr>
+      <tr><td>18</td><td>1831,2</td><td>5219,1</td><td>3387,9</td></tr>
+      <tr><td>23</td><td>6775,4</td><td>5219,1</td><td>1556,3</td></tr>
+      <tr><td>24</td><td>6910,4</td><td>5219,1</td><td>1691,3</td></tr>
+      <tr><td>32</td><td>4728,6</td><td>5219,1</td><td>490,5</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Итоговая регрессия содержит только свободный член: значимых факторов для включения в модель в этом наборе данных не найдено.</p>
+  <footer>Полные данные, таблица значимости и код: <a href="https://github.com/breevasofa/23---11/tree/main/Big_Data_Area_Regression">github.com/breevasofa/23---11/tree/main/Big_Data_Area_Regression</a></footer>
+</main>
+</body>
+</html>
