@@ -27,4 +27,4 @@ MAE = **1985,8**, RMSE = **2277,8**, R² = **−0,054** (80 домов).
 | 24 | 6910,4 | 5219,1 | 1691,3 |
 | 32 | 4728,6 | 5219,1 | 490,5 |
 
-Код и полный вывод: [ноутбук](Площадь_регрессия.ipynb) и [скрипт](analyze_area.py). Запуск: `pip install -r requirements.txt`, затем `python analyze_area.py`.
+[Открыть задание в Google Colab](https://colab.research.google.com/github/breevasofa/23---11/blob/main/Big_Data_Area_Regression/area_regression_colab.ipynb) · [Ноутбук на GitHub](area_regression_colab.ipynb) · [Скрипт](analyze_area.py)
