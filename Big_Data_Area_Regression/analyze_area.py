@@ -96,39 +96,6 @@ def metrics(y: np.ndarray, predictions: np.ndarray):
     }
 
 
-def write_chart(actual: np.ndarray, predicted: np.ndarray, path: Path):
-    width, height, margin = 700, 460, 55
-    upper = float(max(actual.max(), predicted.max()) * 1.03)
-
-    def sx(value):
-        return margin + value / upper * (width - 2 * margin)
-
-    def sy(value):
-        return height - margin - value / upper * (height - 2 * margin)
-
-    dots = "\n".join(
-        f'<circle cx="{sx(a):.1f}" cy="{sy(p):.1f}" r="3.5" fill="#2563eb" opacity="0.65"/>'
-        for a, p in zip(actual, predicted)
-    )
-    ticks = "\n".join(
-        f'<text x="{sx(v):.1f}" y="{height-margin+22}" text-anchor="middle">{v:,.0f}</text>'
-        f'<text x="{margin-10}" y="{sy(v)+4:.1f}" text-anchor="end">{v:,.0f}</text>'
-        for v in np.linspace(0, upper, 5)
-    )
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
-<rect width="100%" height="100%" fill="white"/>
-<g font-family="Arial,sans-serif" font-size="12" fill="#334155">
-<line x1="{margin}" y1="{height-margin}" x2="{width-margin}" y2="{height-margin}" stroke="#64748b"/>
-<line x1="{margin}" y1="{margin}" x2="{margin}" y2="{height-margin}" stroke="#64748b"/>
-<line x1="{sx(0)}" y1="{sy(0)}" x2="{sx(upper)}" y2="{sy(upper)}" stroke="#94a3b8" stroke-dasharray="5 5"/>
-{ticks}
-{dots}
-<text x="{width/2}" y="{height-8}" text-anchor="middle">Actual area</text>
-<text x="16" y="{height/2}" text-anchor="middle" transform="rotate(-90 16 {height/2})">Predicted area</text>
-</g></svg>'''
-    path.write_text(svg, encoding="utf-8")
-
-
 def main():
     data = pd.read_csv(HERE / "mkd_gkh.csv")
     assert data.shape == (400, 15), "Unexpected source dimensions"
@@ -148,7 +115,6 @@ def main():
     significance["holm_p"] = holm_adjust(significance["p"].to_numpy())
     significance["significant"] = significance["holm_p"] < ALPHA
     significance = significance.sort_values("holm_p", kind="stable")
-    significance.to_csv(HERE / "feature_tests.csv", index=False, float_format="%.6f")
 
     selected = significance.loc[significance["significant"], "feature"].tolist()
     fold_positions = np.array_split(np.random.default_rng(SEED + 1).permutation(len(train)), 5)
@@ -162,19 +128,15 @@ def main():
         result = cross_validation(train, columns, fold_positions)
         comparisons.append({"model": name, "features": ", ".join(columns), **result})
     comparison = pd.DataFrame(comparisons).sort_values("mae")
-    comparison.to_csv(HERE / "cv_results.csv", index=False, float_format="%.6f")
 
     actual = test[TARGET].to_numpy(dtype=float)
     forecast = predict(train, test, selected)
-    baseline = predict(train, test, [])
     predictions = pd.DataFrame({
         "id": test["id"],
         "actual_area": actual,
         "predicted_area": forecast,
         "absolute_error": np.abs(actual - forecast),
     }).sort_values("id")
-    predictions.to_csv(HERE / "test_predictions.csv", index=False, float_format="%.3f")
-    write_chart(actual, forecast, HERE / "actual_vs_predicted.svg")
 
     report = {
         "source": SOURCE_URL,
@@ -187,14 +149,13 @@ def main():
         "multiple_testing": "Holm",
         "selected_features": selected,
         "test": metrics(actual, forecast),
-        "test_intercept_only": metrics(actual, baseline),
         "train_mean_area": float(train[TARGET].mean()),
     }
-    (HERE / "metrics.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     print("\nFactor tests:\n", significance.to_string(index=False))
     print("\nCV by MAE:\n", comparison[["model", "mae", "rmse", "r2"]].to_string(index=False))
     print("\nExample forecasts:\n", predictions.head(10).to_string(index=False))
+    return significance, comparison, predictions, report
 
 
 if __name__ == "__main__":
