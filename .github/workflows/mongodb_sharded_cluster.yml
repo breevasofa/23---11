@@ -1,0 +1,43 @@
+name: MongoDB sharded cluster demo
+
+on:
+  push:
+    paths:
+      - "MongoDB_Sharded_Cluster/compose.yaml"
+      - "MongoDB_Sharded_Cluster/setup.sh"
+      - "MongoDB_Sharded_Cluster/demo.js"
+      - "MongoDB_Sharded_Cluster/failover.sh"
+      - ".github/workflows/mongodb_sharded_cluster.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Поднять кластер и проверить запись, чтение и выборы
+        working-directory: MongoDB_Sharded_Cluster
+        shell: bash
+        run: |
+          docker compose config --quiet
+          bash setup.sh | tee result.txt
+          docker compose exec -T mongos mongosh --quiet --port 20000 --file /demo.js | tee -a result.txt
+          bash failover.sh | tee -a result.txt
+          grep -q 'Записано и прочитано: 3' result.txt
+          for segment in A B C; do grep -q "Сегмент $segment: новый primary" result.txt; done
+      - name: Логи при ошибке
+        if: failure()
+        working-directory: MongoDB_Sharded_Cluster
+        run: docker compose logs --tail=60
+      - name: Сохранить результат в GitHub
+        if: success() && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add MongoDB_Sharded_Cluster/result.txt
+          git commit -m 'Save MongoDB cluster demonstration [skip ci]'
+          git push
