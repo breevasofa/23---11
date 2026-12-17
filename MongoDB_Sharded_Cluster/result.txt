@@ -1,0 +1,275 @@
+{
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1797489670, i: 1 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1797489670, i: 1 })
+}
+{
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1797489670, i: 1 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1797489670, i: 1 })
+}
+{
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1797489671, i: 1 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1797489671, i: 1 })
+}
+{
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1797489671, i: 1 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1797489671, i: 1 })
+}
+cfg primary: conf0:30000
+A primary: a0:60000
+B primary: b3:50003
+C primary: c0:40000
+{
+  shardAdded: 'rsC',
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1797489687, i: 61 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1797489687, i: 61 })
+}
+[
+  {
+    id: 'rsA',
+    hosts: 'rsA/a0:60000,a1:60001,a2:60002,a3:60003'
+  },
+  {
+    id: 'rsB',
+    hosts: 'rsB/b0:50000,b1:50001,b2:50002,b3:50003'
+  },
+  {
+    id: 'rsC',
+    hosts: 'rsC/c0:40000,c1:40001,c2:40002,c3:40003'
+  }
+]
+Записано и прочитано: 3
+[
+  {
+    _id: 'A1',
+    segment: 'A',
+    text: 'Запись в сегмент A'
+  },
+  {
+    _id: 'B1',
+    segment: 'B',
+    text: 'Запись в сегмент B'
+  },
+  {
+    _id: 'C1',
+    segment: 'C',
+    text: 'Запись в сегмент C'
+  }
+]
+Распределение сегментов по шардам:
+[
+  {
+    min: {
+      segment: MinKey()
+    },
+    max: {
+      segment: 'B'
+    },
+    shard: 'rsA'
+  },
+  {
+    min: {
+      segment: 'B'
+    },
+    max: {
+      segment: 'C'
+    },
+    shard: 'rsB'
+  },
+  {
+    min: {
+      segment: 'C'
+    },
+    max: {
+      segment: MaxKey()
+    },
+    shard: 'rsC'
+  }
+]
+Сегмент A: остановлен primary a0:60000
+Сегмент A: новый primary a1:60001
+{
+  term: Long('2'),
+  votes: [
+    {
+      host: 'a0:60000',
+      votes: 1
+    },
+    {
+      host: 'a1:60001',
+      votes: 1
+    },
+    {
+      host: 'a2:60002',
+      votes: 1
+    },
+    {
+      host: 'a3:60003',
+      votes: 1
+    }
+  ],
+  members: [
+    {
+      host: 'a0:60000',
+      state: '(not reachable/healthy)',
+      health: 0
+    },
+    {
+      host: 'a1:60001',
+      state: 'PRIMARY',
+      health: 1
+    },
+    {
+      host: 'a2:60002',
+      state: 'SECONDARY',
+      health: 1
+    },
+    {
+      host: 'a3:60003',
+      state: 'SECONDARY',
+      health: 1
+    }
+  ]
+}
+Запись через mongos после отказа A: { acknowledged: true, insertedId: 'after-A' }
+{
+  _id: 'after-A',
+  segment: 'A',
+  text: 'После выбора primary'
+}
+Сегмент B: остановлен primary b3:50003
+Сегмент B: новый primary b0:50000
+{
+  term: Long('2'),
+  votes: [
+    {
+      host: 'b0:50000',
+      votes: 1
+    },
+    {
+      host: 'b1:50001',
+      votes: 1
+    },
+    {
+      host: 'b2:50002',
+      votes: 1
+    },
+    {
+      host: 'b3:50003',
+      votes: 1
+    }
+  ],
+  members: [
+    {
+      host: 'b0:50000',
+      state: 'PRIMARY',
+      health: 1
+    },
+    {
+      host: 'b1:50001',
+      state: 'SECONDARY',
+      health: 1
+    },
+    {
+      host: 'b2:50002',
+      state: 'SECONDARY',
+      health: 1
+    },
+    {
+      host: 'b3:50003',
+      state: '(not reachable/healthy)',
+      health: 0
+    }
+  ]
+}
+Запись через mongos после отказа B: { acknowledged: true, insertedId: 'after-B' }
+{
+  _id: 'after-B',
+  segment: 'B',
+  text: 'После выбора primary'
+}
+Сегмент C: остановлен primary c0:40000
+Сегмент C: новый primary c1:40001
+{
+  term: Long('2'),
+  votes: [
+    {
+      host: 'c0:40000',
+      votes: 1
+    },
+    {
+      host: 'c1:40001',
+      votes: 1
+    },
+    {
+      host: 'c2:40002',
+      votes: 1
+    },
+    {
+      host: 'c3:40003',
+      votes: 1
+    }
+  ],
+  members: [
+    {
+      host: 'c0:40000',
+      state: '(not reachable/healthy)',
+      health: 0
+    },
+    {
+      host: 'c1:40001',
+      state: 'PRIMARY',
+      health: 1
+    },
+    {
+      host: 'c2:40002',
+      state: 'SECONDARY',
+      health: 1
+    },
+    {
+      host: 'c3:40003',
+      state: 'SECONDARY',
+      health: 1
+    }
+  ]
+}
+Запись через mongos после отказа C: { acknowledged: true, insertedId: 'after-C' }
+{
+  _id: 'after-C',
+  segment: 'C',
+  text: 'После выбора primary'
+}
